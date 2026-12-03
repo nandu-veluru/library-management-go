@@ -352,9 +352,64 @@ PAGE : 2
 (DELETE)http://localhost:8080/api/v1/authors/+id
 
 - Author successfully deleted response
+
 ```bash
 {
     "Author": "ritivik",
     "message": "author deleted sucessfully"
 }
 ```
+
+# Task 6 (tie books to author)
+
+- this feature is to assign books to the authors
+- Librarian and administrator: may add or update a book so that it names a known author
+- joined author and book tables together
+-  An unknown author is refused, author should exists
+
+# Task 7 (add book)
+
+- A librarian or an administrator can add a book. The new book can be found later with the details that were saved.
+
+- author details should be fetched from authors
+
+**Implemented URL**
+(POST)http://localhost:8080/api/v1/books
+
+- response for known author
+
+```bash
+{
+    "id": "38699871-9457-495a-a701-2725cf86ebfe",
+    "title": "Ammas dairy",
+    "authorId": "0316a7f9-571a-40d2-b4bd-c2544ca69dcf",
+    "authorName": "Divya",
+    "isbn": "9780072378952",
+    "description": "A story about two people",
+    "publicationYear": 1988,
+    "totalCopies": 10,
+    "availableCopies": 10,
+    "createdAt": "2026-12-03T13:30:53.414487Z",
+    "updatedAt": "2026-12-03T13:30:53.414487Z",
+    "author": {
+        "id": "0316a7f9-571a-40d2-b4bd-c2544ca69dcf",
+        "name": "Divya",
+        "biography": "",
+        "birth": 2006,
+        "nationality": "indian",
+        "created_at": "2026-11-25T11:54:46.055032Z",
+        "updated_at": "2026-11-25T11:54:46.055032Z"
+    }
+```
+- response for unkown author id
+
+```bash
+{
+    "timestamp": "2026-12-03T13:33:42.142269715Z",
+    "status": 404,
+    "error": "Not Found",
+    "message": "Author not found",
+    "path": "/api/v1/books"
+}
+```
+
