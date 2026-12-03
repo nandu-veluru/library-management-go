@@ -430,6 +430,88 @@ func TestRejectsUpdateForUnauthorizedMembers(t *testing.T) {
 	status, _ := request(t, http.MethodPut, "/api/v1/authors/"+id, "", update)
 	require.Equal(t, http.StatusUnauthorized, status)
 }
+func TestLibrarianCanAddBook(t *testing.T) {
+	reset(t)
+
+	insertUser(t, "librarian@library.local", "LibrarianPass1", "Library Staff", "LIBRARIAN")
+
+	authorID := insertAuthor(t, "Paulo Coelho", "Brazilian novelist", 1947, "Brazilian")
+	token := login(t, "librarian@library.local", "LibrarianPass1")
+
+	status, body := request(t, http.MethodPost, "/api/v1/books", token, map[string]any{
+		"title":           "The Alchemist",
+		"authorId":        authorID,
+		"isbn":            "9780062315007",
+		"description":     "A story about following your dreams",
+		"publicationYear": 1988,
+		"totalCopies":     10,
+		"availableCopies": 10,
+	})
+
+	require.Equal(t, http.StatusCreated, status)
+	require.Equal(t, "The Alchemist", body["title"])
+	require.Equal(t, "Paulo Coelho", body["authorName"])
+	require.Equal(t, authorID, body["authorId"])
+	require.Equal(t, "9780062315007", body["isbn"])
+	require.EqualValues(t, 10, body["totalCopies"])
+}
+func TestAdminCanAddBook(t *testing.T) {
+	reset(t)
+
+	insertUser(t, "admin@library.local", "ChangeMe123!", "Library Admin", "ADMIN")
+
+	authorID := insertAuthor(t, "Paulo Coelho", "Brazilian novelist", 1947, "Brazilian")
+	token := login(t, "admin@library.local", "ChangeMe123!")
+
+	status, body := request(t, http.MethodPost, "/api/v1/books", token, map[string]any{
+		"title":           "The Alchemist",
+		"authorId":        authorID,
+		"isbn":            "9780062315007",
+		"description":     "A story about following your dreams",
+		"publicationYear": 1988,
+		"totalCopies":     10,
+		"availableCopies": 10,
+	})
+
+	require.Equal(t, http.StatusCreated, status)
+	require.Equal(t, "The Alchemist", body["title"])
+}
+func TestMemberCannotAddBook(t *testing.T) {
+	reset(t)
+
+	insertUser(t, "member@library.local", "MemberPass1", "Library Member", "MEMBER")
+
+	authorID := insertAuthor(t, "Paulo Coelho", "Brazilian novelist", 1947, "Brazilian")
+	token := login(t, "member@library.local", "MemberPass1")
+
+	status, body := request(t, http.MethodPost, "/api/v1/books", token, map[string]any{
+		"title":           "The Alchemist",
+		"authorId":        authorID,
+		"isbn":            "9780062315007",
+		"publicationYear": 1988,
+		"totalCopies":     10,
+		"availableCopies": 10,
+	})
+
+	require.Equal(t, http.StatusForbidden, status)
+	require.Equal(t, "Forbidden", body["error"])
+}
+func TestUnauthenticatedUserCannotAddBook(t *testing.T) {
+	reset(t)
+
+	authorID := insertAuthor(t, "Paulo Coelho", "Brazilian novelist", 1947, "Brazilian")
+
+	status, _ := request(t, http.MethodPost, "/api/v1/books", "", map[string]any{
+		"title":           "The Alchemist",
+		"authorId":        authorID,
+		"isbn":            "9780062315007",
+		"publicationYear": 1988,
+		"totalCopies":     10,
+		"availableCopies": 10,
+	})
+
+	require.Equal(t, http.StatusUnauthorized, status)
+}
 
 func login(t *testing.T, email, rawPassword string) string {
 	t.Helper()

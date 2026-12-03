@@ -55,6 +55,7 @@ func New(ctx context.Context, cfg config.Config) (*Application, error) {
 	authService := auth.NewService(users, encoder, tokens)
 	bookService := book.NewService(books)
 	authorService := author.NewService(authors)
+	
 
 	handler, err := httpserver.NewRouter(httpserver.Dependencies{
 		Ping:   pool.Ping,
@@ -70,11 +71,11 @@ func New(ctx context.Context, cfg config.Config) (*Application, error) {
 	}
 
 	return &Application{
-		App:    handler,
-		Pool:   pool,
-		Config: cfg,
-		users:  users,
-		books:  books,
+		App:     handler,
+		Pool:    pool,
+		Config:  cfg,
+		users:   users,
+		books:   books,
 		authors: authors,
 	}, nil
 }
