@@ -150,3 +150,4 @@ func (h *Handler) Update(c fiber.Ctx) error {
 
 	return httpx.WriteJSON(c, fiber.StatusOK, response)
 }
+
